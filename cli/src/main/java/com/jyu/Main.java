@@ -1,8 +1,11 @@
 package com.jyu;
 
+import com.jyu.controller.CafeController;
+
 public class Main {
 
     public static void main(String[] args){
-        System.out.println("Welcome to Janna's Dream Cafe!");
+        CafeController cafeController = new CafeController();
+        cafeController.run();
     }
 }
