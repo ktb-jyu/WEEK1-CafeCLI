@@ -5,8 +5,8 @@ public class Drink extends Product{
     private final boolean icy;
     private final Recipe[] recipes;
 
-    public Drink(int price, int making_time_ms, char size, boolean icy, Recipe[] recipes){
-        super(price, making_time_ms);
+    public Drink(String name, int price, int making_time_ms, char size, boolean icy, Recipe[] recipes){
+        super(name, price, making_time_ms);
         this.size = size;
         this.icy = icy;
         this.recipes = recipes;
@@ -15,7 +15,8 @@ public class Drink extends Product{
     @Override
     public String getRecipe(){
         StringBuilder sb = new StringBuilder();
-        sb.append("(").append(size).append(")").append(icy ? "(ICE)" : "(HOT)").append("\n")
+        sb.append("\uD83D\uDCCC ")
+                .append(name).append("(").append(size).append(")").append(icy ? "(ICE)" : "(HOT)").append("\n")
                 .append("가격: ").append(price).append(", ")
                 .append("소요 시간: ").append(making_time_ms).append("\n");
 

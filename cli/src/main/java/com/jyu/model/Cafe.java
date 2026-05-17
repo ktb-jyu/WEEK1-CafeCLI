@@ -8,23 +8,31 @@ import java.util.Map;
 public class Cafe {
     private int reserve;
     private int sales;
-    private Map<String, List<Product>> menu;
+    private final List<Drink> drinks;
+    private final List<DrinkOption> drink_options;
     private final Map<Integer, String> orders = new HashMap<>();
     private boolean open;
     private final Map<String, Base> drink_bases = new HashMap<>();
     private final Map<String, Ingredient> drink_ingredients = new HashMap<>();
 
-    public Cafe(){
-        menu = new HashMap<>();
+    public Cafe() {
+        drinks = new ArrayList<>();
+        drink_options = new ArrayList<>();
     }
 
-    public Map<String, List<Product>> getMenu(){
-        return menu;
+    public List<Drink> getDrinks() {
+        return drinks;
     }
 
-    public void setMenu(String name, Product product){
-        List<Product> products = menu.getOrDefault(name, new ArrayList<>());
-        products.add(product);
-        menu.put(name, products);
+    public List<DrinkOption> getDrink_options() {
+        return drink_options;
+    }
+
+    public void addDrink(Drink drink) {
+        drinks.add(drink);
+    }
+
+    public void addDrink_option(DrinkOption option) {
+        drink_options.add(option);
     }
 }
