@@ -1,29 +1,25 @@
 package com.jyu.model;
 
-public class Drink extends Product{
+public class Drink extends DrinkOption{
     private final char size;
     private final boolean icy;
-    private final Recipe[] recipes;
 
     public Drink(String name, int price, int making_time_ms, char size, boolean icy, Recipe[] recipes){
-        super(name, price, making_time_ms);
+        super(name, price, making_time_ms, recipes);
         this.size = size;
         this.icy = icy;
-        this.recipes = recipes;
+    }
+
+    public String getName(){
+        return name+"("+size+")"+(icy ? "(ICE)" : "(HOT)");
     }
 
     @Override
     public String getRecipe(){
-        StringBuilder sb = new StringBuilder();
-        sb.append("\uD83D\uDCCC ")
-                .append(name).append("(").append(size).append(")").append(icy ? "(ICE)" : "(HOT)").append("\n")
-                .append("가격: ").append(price).append(", ")
-                .append("소요 시간: ").append(making_time_ms).append("\n");
-
-        int n = 1;
-        for(Recipe recipe : recipes){
-            sb.append(n++).append(". ").append(recipe.getName()).append(" ").append(recipe.getCapacity()).append("\n");
-        }
-        return sb.toString();
+        return "\uD83D\uDCCC " +
+                name + "(" + size + ")" + (icy ? "(ICE)" : "(HOT)") + "\n" +
+                "가격: " + price + ", " +
+                "소요 시간: " + making_time_ms + "\n" +
+                recipesToString();
     }
 }

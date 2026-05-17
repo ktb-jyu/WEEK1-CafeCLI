@@ -2,12 +2,18 @@ package com.jyu.controller;
 
 import com.jyu.model.*;
 
-import java.util.List;
-import java.util.Scanner;
+import java.util.*;
 
 public class CafeController {
-    private final Scanner scanner = new Scanner(System.in);
-    private final Cafe cafe = new Cafe();
+    private final Scanner scanner;
+    private final Cafe cafe;
+    private final Random random;
+
+    public CafeController(){
+        scanner = new Scanner(System.in);
+        cafe = new Cafe();
+        random = new Random();
+    }
 
     public void run() {
 
@@ -15,14 +21,25 @@ public class CafeController {
         Recipe[] p1_recipes = new Recipe[1];
         p1_recipes[0] = new Recipe("espresso", 20);
         DrinkOption p1 = new DrinkOption("샷추가", 1000, 200, p1_recipes);
+        Recipe[] p11_recipes = new Recipe[2];
+        p11_recipes[0] = new Recipe("espresso", 20);
+        p11_recipes[1] = new Recipe("espresso", 20);
+        DrinkOption p11 = new DrinkOption("더블샷추가", 2000, 400, p11_recipes);
 
-        Recipe[] p2_recipes = new Recipe[2];
+        Recipe[] p2_recipes = new Recipe[3];
         p2_recipes[0] = new Recipe("water", 120);
         p2_recipes[1] = new Recipe("espresso", 40);
+        p2_recipes[2] = new Recipe("ice", 100);
         Drink p2 = new Drink("아메리카노", 4700, 1000, 'G', true, p2_recipes);
+        Recipe[] p22_recipes = new Recipe[2];
+        p22_recipes[0] = new Recipe("milk", 180);
+        p22_recipes[1] = new Recipe("espresso", 40);
+        Drink p22 = new Drink("카페라떼", 5500, 1000, 'G', false, p22_recipes);
 
         cafe.addDrink_option(p1);
+        cafe.addDrink_option(p11);
         cafe.addDrink(p2);
+        cafe.addDrink(p22);
         //
 
         while (true) {
@@ -59,18 +76,99 @@ public class CafeController {
     }
 
     private void printMenuWithRecipe(List<Drink> drink, List<DrinkOption> drink_options) {
+        System.out.println("\uD83C\uDF79 음료");
         drink.forEach((product) -> {
             System.out.println(product.getRecipe());
         });
+
+        System.out.println("\uD83C\uDF80 음료 추가 메뉴");
         drink_options.forEach(option -> {
             System.out.println(option.getRecipe());
         });
     }
 
     private void startBusiness() {
+        List<Drink> drinks = cafe.getDrinks();
+        List<DrinkOption> drinkOptions = cafe.getDrink_options();
+
+        Product order;
+        int profit;
+
         for (int i = 0; i < 3; i++) {
             System.out.println("\uD83D\uDD14 새로운 주문");
+            order = drinks.get(random.nextInt(drinks.size()));
 
+            profit = processOrder(order);
+            if(profit == -1) return;
+
+            profit += occurDrinkOption(drinkOptions, profit);
+
+            calculateProfit(profit);
+        }
+
+        System.out.println("🌆 영업을 종료합니다.");
+        System.out.printf("\uD83D\uDCD1 오늘 수익은 %d원입니다.\n", cafe.getProfit());
+    }
+
+    private int processOrder(Product order){
+        System.out.printf("\uD83D\uDCCB %s\n", order.getName());
+
+        try {
+            List<Recipe> inputRecipes = getInputRecipes();
+            return order.make(inputRecipes);
+        }
+        catch (InterruptedException e){
+            Thread.currentThread().interrupt();
+            System.out.println("내부 문제 발생으로 영업을 강제 종료합니다.");
+            return -1;
         }
     }
+
+    private int occurDrinkOption(List<DrinkOption> drinkOptions, int profit){
+        // 30% 확률로 음료에 추가 옵션 발생
+        if(random.nextInt(100) < 30){
+            Product order = drinkOptions.get(random.nextInt(drinkOptions.size()));
+            int subProfit = processOrder(order);
+
+            if (subProfit == 0) return -profit;
+            else return subProfit;
+        }
+        return 0;
+    }
+
+    private List<Recipe> getInputRecipes(){
+        List<Recipe> recipes = new ArrayList<>();
+        StringTokenizer st;
+        String input;
+
+        while(true) {
+            input = scanner.nextLine().trim();
+            if("end".equals(input)) break;
+
+            st = new StringTokenizer(input);
+            if(st.countTokens() != 2){
+                System.out.println("재료 이름과 용량을 입력해주세요.\nex) 얼음 10");
+                continue;
+            }
+
+            String name = st.nextToken();
+            int capacity = Integer.parseInt(st.nextToken());
+            Recipe recipe = new Recipe(name, capacity);
+            recipes.add(recipe);
+        }
+        return recipes;
+    }
+
+    private void calculateProfit(int profit){
+        if(0 < profit) {
+            cafe.sell(profit);
+            System.out.printf("\uD83D\uDCB0 +%d\n", profit);
+        }
+        else{
+            System.out.println("레시피가 일치하지 않아 손님께 사죄의 배상금을 지불합니다.");
+            cafe.sell(-333);
+            System.out.printf("\uD83D\uDCB8 -%d\n", 333);
+        }
+    }
+
 }

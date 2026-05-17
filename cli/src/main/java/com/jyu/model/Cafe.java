@@ -7,7 +7,7 @@ import java.util.Map;
 
 public class Cafe {
     private int reserve;
-    private int sales;
+    private int profit;
     private final List<Drink> drinks;
     private final List<DrinkOption> drink_options;
     private final Map<Integer, String> orders = new HashMap<>();
@@ -34,5 +34,13 @@ public class Cafe {
 
     public void addDrink_option(DrinkOption option) {
         drink_options.add(option);
+    }
+
+    public void sell(int price){
+        profit += price;
+    }
+
+    public int getProfit(){
+        return profit;
     }
 }
