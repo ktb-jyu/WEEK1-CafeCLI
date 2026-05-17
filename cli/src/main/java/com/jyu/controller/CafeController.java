@@ -36,8 +36,8 @@ public class CafeController {
         p22_recipes[1] = new Recipe("espresso", 40);
         Drink p22 = new Drink("카페라떼", 5500, 1000, 'G', false, p22_recipes);
 
-        cafe.addDrink_option(p1);
-        cafe.addDrink_option(p11);
+        cafe.addDrinkOption(p1);
+        cafe.addDrinkOption(p11);
         cafe.addDrink(p2);
         cafe.addDrink(p22);
         //
@@ -55,7 +55,7 @@ public class CafeController {
                     break;
                 case "2":
                     System.out.println("\n등록된 모든 메뉴와 레시피를 조회합니다.\n");
-                    printMenuWithRecipe(cafe.getDrinks(), cafe.getDrink_options());
+                    printMenuWithRecipe(cafe.getDrinks(), cafe.getDrinkOptions());
                     break;
                 case "3":
                     System.out.println("\n영업을 종료합니다.");
@@ -91,7 +91,7 @@ public class CafeController {
 
     private void proceedBusiness() {
         List<Drink> menuDrinks = cafe.getDrinks();
-        List<DrinkOption> menuDrinkOptions = cafe.getDrink_options();
+        List<DrinkOption> menuDrinkOptions = cafe.getDrinkOptions();
 
         for (int i = 1; i <= 3; i++) {
             Order order = makeOrder(i, menuDrinks, menuDrinkOptions);
