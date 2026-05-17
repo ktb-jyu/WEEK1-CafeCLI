@@ -9,7 +9,7 @@ public class CafeController {
     private final Cafe cafe;
     private final Random random;
 
-    public CafeController(){
+    public CafeController() {
         scanner = new Scanner(System.in);
         cafe = new Cafe();
         random = new Random();
@@ -49,7 +49,9 @@ public class CafeController {
             switch (choice) {
                 case "1":
                     System.out.println("\n영업을 시작합니다.");
-                    startBusiness();
+                    proceedBusiness();
+                    System.out.println("🌆 영업을 종료합니다.");
+                    System.out.printf("\uD83D\uDCD1 총 수익은 %d원입니다.\n", cafe.getProfit());
                     break;
                 case "2":
                     System.out.println("\n등록된 모든 메뉴와 레시피를 조회합니다.\n");
@@ -87,66 +89,90 @@ public class CafeController {
         });
     }
 
-    private void startBusiness() {
-        List<Drink> drinks = cafe.getDrinks();
-        List<DrinkOption> drinkOptions = cafe.getDrink_options();
+    private void proceedBusiness() {
+        List<Drink> menuDrinks = cafe.getDrinks();
+        List<DrinkOption> menuDrinkOptions = cafe.getDrink_options();
 
-        Product order;
-        int profit;
-
-        for (int i = 0; i < 3; i++) {
-            System.out.println("\uD83D\uDD14 새로운 주문");
-            order = drinks.get(random.nextInt(drinks.size()));
-
-            profit = processOrder(order);
-            if(profit == -1) return;
-
-            profit += occurDrinkOption(drinkOptions, profit);
-
-            calculateProfit(profit);
+        for (int i = 1; i <= 3; i++) {
+            Order order = makeOrder(i, menuDrinks, menuDrinkOptions);
+            cafe.addOrder(order);
         }
 
-        System.out.println("🌆 영업을 종료합니다.");
-        System.out.printf("\uD83D\uDCD1 오늘 수익은 %d원입니다.\n", cafe.getProfit());
+        Order order = cafe.getOrder();
+        int profit;
+
+        while (order != null) {
+            System.out.printf("\uD83D\uDD14 %d번 주문\n", order.getNumber());
+            int contentsCount = order.getContentsCount();
+            for (int i = 0; i < contentsCount; i++) {
+                OrderContent content = order.getContent(i);
+
+                profit = processOrder(content.getMainProduct());
+                if (profit == -1) return;
+
+                List<DrinkOption> options = content.getDrinkOptions();
+                for (DrinkOption option : options) {
+                    int subProfit = processOrder(option);
+
+                    if (subProfit == -1) return;
+                    if (subProfit == 0) profit = 0;
+                    else profit += subProfit;
+                }
+
+                calculateProfit(profit);
+            }
+            order = cafe.getOrder();
+        }
     }
 
-    private int processOrder(Product order){
+    private int processOrder(Product order) {
         System.out.printf("\uD83D\uDCCB %s\n", order.getName());
 
         try {
             List<Recipe> inputRecipes = getInputRecipes();
             return order.make(inputRecipes);
-        }
-        catch (InterruptedException e){
+        } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             System.out.println("내부 문제 발생으로 영업을 강제 종료합니다.");
             return -1;
         }
     }
 
-    private int occurDrinkOption(List<DrinkOption> drinkOptions, int profit){
-        // 30% 확률로 음료에 추가 옵션 발생
-        if(random.nextInt(100) < 30){
-            Product order = drinkOptions.get(random.nextInt(drinkOptions.size()));
-            int subProfit = processOrder(order);
+    private Order makeOrder(int number, List<Drink> drinks, List<DrinkOption> drinkOptions) {
+        Order order = new Order(number);
 
-            if (subProfit == 0) return -profit;
-            else return subProfit;
+        int contentCount = random.nextInt(3) + 1;
+        for (int i = 0; i < contentCount; i++) {
+            OrderContent content = makeOrderContent(drinks, drinkOptions);
+            order.addContent(content);
         }
-        return 0;
+
+        return order;
     }
 
-    private List<Recipe> getInputRecipes(){
+    private OrderContent makeOrderContent(List<Drink> drinks, List<DrinkOption> drinkOptions) {
+        Product mainProduct = drinks.get(random.nextInt(drinks.size()));
+        OrderContent orderContent = new OrderContent(mainProduct);
+
+        if (random.nextInt(100) < 30) {
+            DrinkOption drinkOption = drinkOptions.get(random.nextInt(drinkOptions.size()));
+            orderContent.addDrinkOption(drinkOption);
+        }
+
+        return orderContent;
+    }
+
+    private List<Recipe> getInputRecipes() {
         List<Recipe> recipes = new ArrayList<>();
         StringTokenizer st;
         String input;
 
-        while(true) {
+        while (true) {
             input = scanner.nextLine().trim();
-            if("end".equals(input)) break;
+            if ("end".equals(input)) break;
 
             st = new StringTokenizer(input);
-            if(st.countTokens() != 2){
+            if (st.countTokens() != 2) {
                 System.out.println("재료 이름과 용량을 입력해주세요.\nex) 얼음 10");
                 continue;
             }
@@ -159,12 +185,11 @@ public class CafeController {
         return recipes;
     }
 
-    private void calculateProfit(int profit){
-        if(0 < profit) {
+    private void calculateProfit(int profit) {
+        if (0 < profit) {
             cafe.sell(profit);
             System.out.printf("\uD83D\uDCB0 +%d\n", profit);
-        }
-        else{
+        } else {
             System.out.println("레시피가 일치하지 않아 손님께 사죄의 배상금을 지불합니다.");
             cafe.sell(-333);
             System.out.printf("\uD83D\uDCB8 -%d\n", 333);
